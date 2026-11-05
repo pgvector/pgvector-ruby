@@ -6,7 +6,7 @@ conn = PG.connect(dbname: "pgvector_example")
 conn.exec("CREATE EXTENSION IF NOT EXISTS vector")
 
 conn.exec("DROP TABLE IF EXISTS documents")
-conn.exec("CREATE TABLE documents (id bigserial PRIMARY KEY, content text, embedding bit(1536))")
+conn.exec("CREATE TABLE documents (id bigserial PRIMARY KEY, content text, embedding bit(2048))")
 
 # https://docs.cohere.com/reference/embed
 def embed(texts, input_type)
@@ -17,7 +17,7 @@ def embed(texts, input_type)
   }
   data = {
     texts: texts,
-    model: "embed-v4.0",
+    model: "embed-v5.0-pro",
     input_type: input_type,
     embedding_types: ["ubinary"]
   }
