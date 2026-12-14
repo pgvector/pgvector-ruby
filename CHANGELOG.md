@@ -1,5 +1,6 @@
 ## 0.4.0 (unreleased)
 
+- Improved validation for `SparseVector`
 - Fixed equality for `Vector`, `HalfVector`, `Bit`, and `SparseVector` classes
 - Dropped support for Ruby < 3.3
 
