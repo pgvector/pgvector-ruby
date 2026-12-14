@@ -98,6 +98,27 @@ class SparseVectorTest < Minitest::Test
     assert_equal "sparsevec cannot have negative dimensions", error.message
   end
 
+  def test_from_text_out_of_order_index
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.from_text("{2:1,1:1}/2")
+    end
+    assert_equal "sparsevec indices must be in ascending order", error.message
+  end
+
+  def test_from_text_duplicate_index
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.from_text("{1:1,1:1}/2")
+    end
+    assert_equal "sparsevec indices must be in ascending order", error.message
+  end
+
+  def test_from_text_zero_value
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.from_text("{1:0}/1")
+    end
+    assert_equal "sparsevec cannot contain zero values", error.message
+  end
+
   def test_from_binary
     vec = Pgvector::SparseVector.new({0 => 1, 2 => 2, 4 => 3}, 6)
     assert_equal vec, Pgvector::SparseVector.from_binary([6, 3, 0, 0, 2, 4, 1, 2, 3].pack("l>l>l>l>l>l>ggg"))
@@ -115,6 +136,27 @@ class SparseVectorTest < Minitest::Test
       Pgvector::SparseVector.from_binary([0, 0, 1].pack("l>l>l>"))
     end
     assert_equal "expected unused to be 0", error.message
+  end
+
+  def test_from_binary_out_of_order_index
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.from_binary([2, 2, 0, 1, 0, 1, 1].pack("l>l>l>l>l>gg"))
+    end
+    assert_equal "sparsevec indices must be in ascending order", error.message
+  end
+
+  def test_from_binary_duplicate_index
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.from_binary([2, 2, 0, 1, 1, 1, 1].pack("l>l>l>l>l>gg"))
+    end
+    assert_equal "sparsevec indices must be in ascending order", error.message
+  end
+
+  def test_from_binary_zero_value
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.from_binary([1, 1, 0, 0, 0].pack("l>l>l>l>g"))
+    end
+    assert_equal "sparsevec cannot contain zero values", error.message
   end
 
   def test_accessors

@@ -87,6 +87,16 @@ module Pgvector
       if @indices.any? { |i| i < 0 || i >= @dimensions }
         raise "sparsevec index out of bounds"
       end
+
+      (@indices.size - 1).times do |i|
+        if @indices[i] >= @indices[i + 1]
+          raise "sparsevec indices must be in ascending order"
+        end
+      end
+
+      if @values.any?(&:zero?)
+        raise "sparsevec cannot contain zero values"
+      end
     end
 
     class << self
