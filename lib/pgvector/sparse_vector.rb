@@ -55,8 +55,11 @@ module Pgvector
     def from_hash(data, dimensions)
       elements =
         data.filter_map do |i, v|
+          unless i.is_a?(Integer)
+            raise "sparsevec index must be integer"
+          end
           v = v.to_f
-          [i.to_i, v] if v != 0
+          [i, v] if v != 0
         end
       elements.sort!
       @dimensions = dimensions.to_i

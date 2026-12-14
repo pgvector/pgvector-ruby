@@ -21,6 +21,13 @@ class SparseVectorTest < Minitest::Test
     assert_equal "sparsevec index out of bounds", error.message
   end
 
+  def test_hash_non_integer_index
+    error = assert_raises(RuntimeError) do
+      Pgvector::SparseVector.new({"0" => 0}, 3)
+    end
+    assert_equal "sparsevec index must be integer", error.message
+  end
+
   def test_hash_negative_dimensions
     error = assert_raises(RuntimeError) do
       Pgvector::SparseVector.new({}, -1)
