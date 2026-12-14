@@ -89,9 +89,10 @@ module Pgvector
       end
 
       (@indices.size - 1).times do |i|
-        if @indices[i] == @indices[i + 1]
+        case @indices[i] <=> @indices[i + 1]
+        when 0
           raise "sparsevec indices must not contain duplicates"
-        elsif @indices[i] > @indices[i + 1]
+        when 1
           raise "sparsevec indices must be in ascending order"
         end
       end
