@@ -92,11 +92,10 @@ module Pgvector
         raise "sparsevec index out of bounds"
       end
 
-      (@indices.size - 1).times do |i|
-        case @indices[i] <=> @indices[i + 1]
-        when 0
+      @indices.each_cons(2) do |i, j|
+        if i == j
           raise "sparsevec indices must not contain duplicates"
-        when 1
+        elsif i > j
           raise "sparsevec indices must be in ascending order"
         end
       end
