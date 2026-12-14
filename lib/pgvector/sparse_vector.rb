@@ -95,10 +95,12 @@ module Pgvector
 
     def validate_from
       @indices.each_cons(2) do |i, j|
-        if i == j
-          raise ArgumentError, "sparsevec indices must not contain duplicates"
-        elsif i > j
-          raise ArgumentError, "sparsevec indices must be in ascending order"
+        if i >= j
+          if i == j
+            raise ArgumentError, "sparsevec indices must not contain duplicates"
+          else
+            raise ArgumentError, "sparsevec indices must be in ascending order"
+          end
         end
       end
 
