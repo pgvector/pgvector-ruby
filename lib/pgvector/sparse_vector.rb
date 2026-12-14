@@ -57,7 +57,7 @@ module Pgvector
         data.filter_map do |i, v|
           # ensures no duplicate indices
           unless i.is_a?(Integer)
-            raise "sparsevec index must be integer"
+            raise TypeError, "sparsevec index must be integer"
           end
           v = v.to_f
           [i, v] if v != 0
@@ -85,25 +85,25 @@ module Pgvector
 
     def validate
       if @dimensions < 0
-        raise "sparsevec cannot have negative dimensions"
+        raise ArgumentError, "sparsevec cannot have negative dimensions"
       end
 
       if @indices.any? { |i| i < 0 || i >= @dimensions }
-        raise "sparsevec index out of bounds"
+        raise ArgumentError, "sparsevec index out of bounds"
       end
     end
 
     def validate_from
       @indices.each_cons(2) do |i, j|
         if i == j
-          raise "sparsevec indices must not contain duplicates"
+          raise ArgumentError, "sparsevec indices must not contain duplicates"
         elsif i > j
-          raise "sparsevec indices must be in ascending order"
+          raise ArgumentError, "sparsevec indices must be in ascending order"
         end
       end
 
       if @values.any?(&:zero?)
-        raise "sparsevec cannot contain zero values"
+        raise ArgumentError, "sparsevec cannot contain zero values"
       end
     end
 
@@ -112,7 +112,7 @@ module Pgvector
         string = string.to_str
         elements, dimensions = string.split("/", 2)
         if elements.nil? || dimensions.nil? || elements[0] != "{" || elements[-1] != "}"
-          raise "malformed sparsevec literal"
+          raise ArgumentError, "malformed sparsevec literal"
         end
 
         indices = []
