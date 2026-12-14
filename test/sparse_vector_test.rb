@@ -109,7 +109,7 @@ class SparseVectorTest < Minitest::Test
     error = assert_raises(RuntimeError) do
       Pgvector::SparseVector.from_text("{1:1,1:1}/2")
     end
-    assert_equal "sparsevec indices must be in ascending order", error.message
+    assert_equal "sparsevec indices must not contain duplicates", error.message
   end
 
   def test_from_text_zero_value
@@ -149,7 +149,7 @@ class SparseVectorTest < Minitest::Test
     error = assert_raises(RuntimeError) do
       Pgvector::SparseVector.from_binary([2, 2, 0, 1, 1, 1, 1].pack("l>l>l>l>l>gg"))
     end
-    assert_equal "sparsevec indices must be in ascending order", error.message
+    assert_equal "sparsevec indices must not contain duplicates", error.message
   end
 
   def test_from_binary_zero_value
