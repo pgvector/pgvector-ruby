@@ -55,6 +55,7 @@ module Pgvector
     def from_hash(data, dimensions)
       elements =
         data.filter_map do |i, v|
+          # ensures no duplicate indices
           unless i.is_a?(Integer)
             raise "sparsevec index must be integer"
           end
