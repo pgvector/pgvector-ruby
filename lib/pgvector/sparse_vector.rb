@@ -91,7 +91,9 @@ module Pgvector
       if @indices.any? { |i| i < 0 || i >= @dimensions }
         raise "sparsevec index out of bounds"
       end
+    end
 
+    def validate_from
       @indices.each_cons(2) do |i, j|
         if i == j
           raise "sparsevec indices must not contain duplicates"
@@ -150,6 +152,7 @@ module Pgvector
           vec.instance_variable_set(:@indices, indices)
           vec.instance_variable_set(:@values, values)
           vec.send(:validate)
+          vec.send(:validate_from)
         end
       end
     end
