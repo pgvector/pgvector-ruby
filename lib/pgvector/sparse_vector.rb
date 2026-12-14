@@ -57,7 +57,7 @@ module Pgvector
         data.filter_map do |i, v|
           # ensures no duplicate indices
           unless i.is_a?(Integer)
-            raise TypeError, "sparsevec index must be integer"
+            raise TypeError, "index must be integer"
           end
           v = v.to_f
           [i, v] if v != 0
@@ -85,11 +85,11 @@ module Pgvector
 
     def validate
       if @dimensions < 0
-        raise ArgumentError, "sparsevec cannot have negative dimensions"
+        raise ArgumentError, "negative dimensions"
       end
 
       if @indices.any? { |i| i < 0 || i >= @dimensions }
-        raise ArgumentError, "sparsevec index out of bounds"
+        raise ArgumentError, "index out of bounds"
       end
     end
 
@@ -97,15 +97,15 @@ module Pgvector
       @indices.each_cons(2) do |i, j|
         if i >= j
           if i == j
-            raise ArgumentError, "sparsevec indices must not contain duplicates"
+            raise ArgumentError, "duplicate index"
           else
-            raise ArgumentError, "sparsevec indices must be in ascending order"
+            raise ArgumentError, "index out of order"
           end
         end
       end
 
       if @values.any?(&:zero?)
-        raise ArgumentError, "sparsevec cannot contain zero values"
+        raise ArgumentError, "zero value"
       end
     end
 
