@@ -53,20 +53,24 @@ module Pgvector
     private
 
     def from_hash(data, dimensions)
+      dimensions = dimensions.to_i
+      validate_dimensions(dimensions)
       elements =
         data.filter_map do |i, v|
           # ensures no duplicate indices
           unless i.is_a?(Integer)
             raise TypeError, "index must be integer"
           end
+          if i < 0 || i >= dimensions
+            raise ArgumentError, "index out of bounds"
+          end
           v = v.to_f
           [i, v] if v != 0
         end
       elements.sort!
-      @dimensions = dimensions.to_i
+      @dimensions = dimensions
       @indices = elements.map(&:first)
       @values = elements.map(&:last)
-      validate
     end
 
     def from_array(arr)
@@ -83,17 +87,19 @@ module Pgvector
       end
     end
 
-    def validate
-      if @dimensions < 0
+    def validate_dimensions(dimensions)
+      if dimensions < 0
         raise ArgumentError, "negative dimensions"
-      end
-
-      if @indices.any? { |i| i < 0 || i >= @dimensions }
-        raise ArgumentError, "index out of bounds"
       end
     end
 
     def validate_from
+      validate_dimensions(@dimensions)
+
+      if @indices.any? { |i| i < 0 || i >= @dimensions }
+        raise ArgumentError, "index out of bounds"
+      end
+
       @indices.each_cons(2) do |i, j|
         if i >= j
           if i == j
@@ -153,7 +159,6 @@ module Pgvector
           vec.instance_variable_set(:@dimensions, dimensions)
           vec.instance_variable_set(:@indices, indices)
           vec.instance_variable_set(:@values, values)
-          vec.send(:validate)
           vec.send(:validate_from)
         end
       end
