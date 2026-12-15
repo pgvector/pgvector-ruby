@@ -54,19 +54,13 @@ module Pgvector
 
     def from_hash(data, dimensions)
       elements =
-        data.filter_map do |i, v|
-          # ensures no duplicate indices
+        data.map do |i, v|
           unless i.is_a?(Integer)
             raise TypeError, "index must be integer"
           end
-          v = v.to_f
-          [i, v] if v != 0
+          [i, v.to_f]
         end
-      elements.sort!
-      @dimensions = dimensions.to_i
-      @indices = elements.map(&:first)
-      @values = elements.map(&:last)
-      validate
+      from_elements(elements, dimensions.to_i)
     end
 
     def from_array(arr)
@@ -83,30 +77,28 @@ module Pgvector
       end
     end
 
-    def validate
-      if @dimensions < 0
+    def from_elements(elements, dimensions)
+      if dimensions < 0
         raise ArgumentError, "negative dimensions"
       end
 
-      if @indices.any? { |i| i < 0 || i >= @dimensions }
+      if elements.any? { |i, _| i < 0 || i >= dimensions }
         raise ArgumentError, "index out of bounds"
       end
-    end
 
-    def validate_from
-      @indices.each_cons(2) do |i, j|
-        if i >= j
-          if i == j
-            raise ArgumentError, "duplicate index"
-          else
-            raise ArgumentError, "index out of order"
-          end
+      elements.sort!
+
+      elements.each_cons(2) do |(i, _), (j, _)|
+        if i == j
+          raise ArgumentError, "duplicate index"
         end
       end
 
-      if @values.any?(&:zero?)
-        raise ArgumentError, "zero value"
-      end
+      elements.reject! { |_, v| v == 0 }
+
+      @dimensions = dimensions
+      @indices = elements.map(&:first)
+      @values = elements.map(&:last)
     end
 
     class << self
@@ -117,14 +109,14 @@ module Pgvector
           raise ArgumentError, "malformed sparsevec literal"
         end
 
-        indices = []
-        values = []
+        arr = []
         elements[1..-2].split(",").each do |e|
           index, value = e.split(":", 2)
-          indices << Integer(index, 10) - 1
-          values << Float(value)
+          arr << [Integer(index, 10) - 1, Float(value)]
         end
-        from_parts(Integer(dimensions, 10), indices, values)
+        allocate.tap do |vec|
+          vec.send(:from_elements, arr, Integer(dimensions, 10))
+        end
       end
 
       def from_binary(string)
@@ -143,18 +135,8 @@ module Pgvector
 
         indices = string.unpack("l>#{nnz}", offset: 12)
         values = string.unpack("g#{nnz}", offset: 12 + nnz * 4)
-        from_parts(dim, indices, values)
-      end
-
-      private
-
-      def from_parts(dimensions, indices, values)
         allocate.tap do |vec|
-          vec.instance_variable_set(:@dimensions, dimensions)
-          vec.instance_variable_set(:@indices, indices)
-          vec.instance_variable_set(:@values, values)
-          vec.send(:validate)
-          vec.send(:validate_from)
+          vec.send(:from_elements, indices.zip(values), dim)
         end
       end
     end

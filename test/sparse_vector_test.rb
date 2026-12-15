@@ -14,6 +14,13 @@ class SparseVectorTest < Minitest::Test
     assert_equal "index out of bounds", error.message
   end
 
+  def test_hash_negative_index_zero
+    error = assert_raises(ArgumentError) do
+      Pgvector::SparseVector.new({-1 => 0}, 3)
+    end
+    assert_equal "index out of bounds", error.message
+  end
+
   def test_hash_higher_index
     error = assert_raises(ArgumentError) do
       Pgvector::SparseVector.new({3 => 1}, 3)
@@ -106,10 +113,9 @@ class SparseVectorTest < Minitest::Test
   end
 
   def test_from_text_out_of_order_index
-    error = assert_raises(ArgumentError) do
-      Pgvector::SparseVector.from_text("{2:1,1:1}/2")
-    end
-    assert_equal "index out of order", error.message
+    vec = Pgvector::SparseVector.from_text("{2:1,1:1}/2")
+    assert_equal [1, 1], vec.to_a
+    assert_equal [0, 1], vec.indices
   end
 
   def test_from_text_duplicate_index
@@ -120,10 +126,9 @@ class SparseVectorTest < Minitest::Test
   end
 
   def test_from_text_zero_value
-    error = assert_raises(ArgumentError) do
-      Pgvector::SparseVector.from_text("{1:0}/1")
-    end
-    assert_equal "zero value", error.message
+    vec = Pgvector::SparseVector.from_text("{1:0}/1")
+    assert_equal [0], vec.to_a
+    assert_equal [], vec.indices
   end
 
   def test_from_binary
@@ -146,10 +151,9 @@ class SparseVectorTest < Minitest::Test
   end
 
   def test_from_binary_out_of_order_index
-    error = assert_raises(ArgumentError) do
-      Pgvector::SparseVector.from_binary([2, 2, 0, 1, 0, 1, 1].pack("l>l>l>l>l>gg"))
-    end
-    assert_equal "index out of order", error.message
+    vec = Pgvector::SparseVector.from_binary([2, 2, 0, 1, 0, 1, 1].pack("l>l>l>l>l>gg"))
+    assert_equal [1, 1], vec.to_a
+    assert_equal [0, 1], vec.indices
   end
 
   def test_from_binary_duplicate_index
@@ -160,10 +164,9 @@ class SparseVectorTest < Minitest::Test
   end
 
   def test_from_binary_zero_value
-    error = assert_raises(ArgumentError) do
-      Pgvector::SparseVector.from_binary([1, 1, 0, 0, 0].pack("l>l>l>l>g"))
-    end
-    assert_equal "zero value", error.message
+    vec = Pgvector::SparseVector.from_binary([1, 1, 0, 0, 0].pack("l>l>l>l>g"))
+    assert_equal [0], vec.to_a
+    assert_equal [], vec.indices
   end
 
   def test_accessors
