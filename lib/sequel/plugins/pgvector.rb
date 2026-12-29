@@ -64,7 +64,7 @@ module Sequel
 
           self.class
             .nearest_neighbors(column, self[column], **options)
-            .exclude(primary_key => self[primary_key])
+            .exclude(pk_hash)
         end
 
         def []=(k, v)

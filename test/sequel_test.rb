@@ -81,6 +81,25 @@ class TestSequel < Minitest::Test
     assert_equal [1, Math.sqrt(3)], results.map { |r| r[:neighbor_distance] }
   end
 
+  def test_instance_composite_primary_key
+    DB.create_table :products, temp: true do
+      Integer :store_id
+      Integer :product_id
+      primary_key [:store_id, :product_id]
+      column :embedding, "vector(3)"
+    end
+    product = Class.new(Sequel::Model(DB[:products])) do
+      plugin :pgvector, :embedding
+      unrestrict_primary_key
+    end
+    item = product.create(store_id: 1, product_id: 1, embedding: [1, 1, 1])
+    product.create(store_id: 1, product_id: 2, embedding: [1, 1, 2])
+    product.create(store_id: 2, product_id: 1, embedding: [2, 2, 2])
+
+    results = item.nearest_neighbors(:embedding, distance: "euclidean")
+    assert_equal [[1, 2], [2, 1]], results.map(&:pk)
+  end
+
   def test_instance_vector_inner_product
     create_items
     results = Item.first.nearest_neighbors(:embedding, distance: "inner_product").limit(5)
